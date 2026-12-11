@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-[#05050a] dark:text-slate-100;
+  }
+}
+
+/* Cosmos-style dual-text hover link swap */
+.cosmos-link {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  height: 1.35em;
+  line-height: 1.35em;
+}
+
+.cosmos-link-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cosmos-link:hover .cosmos-link-inner {
+  transform: translateY(-50%);
+}
+
+.tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.22s ease-out, border-color 0.22s ease-out;
+  will-change: transform;
+}
+
+/* Custom Magnetic Studio Cursor */
+#studio-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(139, 92, 246, 0.85);
+  background: rgba(139, 92, 246, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, background-color 0.2s ease;
+}
+
+#studio-cursor.is-active {
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  background: rgba(124, 58, 237, 0.9);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-link:hover .cosmos-link-inner {
+    transform: none;
+  }
+
+  .tilt-3d {
+    transform: none !important;
+    transition: none;
+  }
+
+  #studio-cursor {
+    display: none;
+  }
+}

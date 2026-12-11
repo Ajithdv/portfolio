@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Ajith D | Video Editor, Motion &amp; Graphic Design Studio</title>
+  <meta
+    name="description"
+    content="Portfolio of Ajith D — Video Editor, Motion Graphics Artist &amp; Graphic Designer based in Trichy, Tamil Nadu. Crafting engaging visual stories with Premiere Pro, After Effects, CapCut, and Photoshop."
+  />
+  <meta
+    name="keywords"
+    content="Ajith D, Video Editor, Graphic Designer, Motion Graphics, Premiere Pro, After Effects, CapCut, Photoshop, Trichy"
+  />
+  <meta name="author" content="Ajith D" />
+  <link rel="canonical" href="https://ajithdv.github.io/portfolio/" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ajithdv.github.io/portfolio/" />
+  <meta property="og:title" content="Ajith D | Video Editor &amp; Graphic Designer" />
+  <meta
+    property="og:description"
+    content="Creative Digital Media Professional &amp; Video Editor driving audience growth and brand visibility."
+  />
+  <meta property="og:image" content="https://ajithdv.github.io/portfolio/images/profile-square.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ajith D | Video Editor &amp; Graphic Designer" />
+  <meta
+    name="twitter:description"
+    content="Video Editor &amp; Graphic Designer based in Trichy, Tamil Nadu, India."
+  />
+  <meta name="twitter:image" content="https://ajithdv.github.io/portfolio/images/profile-square.jpg" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Default to studio dark mode unless user explicitly chose light -->
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      if (stored === 'dark' || !stored) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Timecode Preloader Curtain -->
+  <div id="studio-preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#05050a] text-white">
+    <p class="font-mono text-xs uppercase tracking-[0.3em] text-accent-400">AJITH.STUDIO · LOADING TIMELINE</p>
+    <p id="preloader-pct" class="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">0%</p>
+  </div>
+
+  <!-- Custom Magnetic Studio Cursor -->
+  <div id="studio-cursor" class="opacity-0" aria-hidden="true">
+    <span id="studio-cursor-label" class="font-mono text-[10px] font-bold tracking-widest text-white"></span>
+  </div>
+
+  <!-- Floating SMPTE Timecode Scroll HUD -->
+  <div id="scroll-timecode" class="fixed bottom-5 right-5 z-40 hidden items-center gap-3 rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 font-mono text-[11px] text-slate-700 shadow-lg backdrop-blur-xl sm:flex dark:border-white/15 dark:bg-slate-950/85 dark:text-slate-200">
+    <span class="h-2 w-2 animate-pulse rounded-full bg-rose-500"></span>
+    <span id="timecode-readout">00:00:00:00</span>
+    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 dark:bg-white/15">
+      <div id="timecode-progress" class="h-full w-0 bg-accent-500 transition-[width] duration-75"></div>
+    </div>
+  </div>
+
+  <!-- Full-Page Scroll-Driven 3D Background World -->
+  <canvas id="bg-3d-world" class="pointer-events-none fixed inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+
+  <!-- Cosmos-Style Minimal Sticky Header -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/60 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-[#05050a]/70">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-8">
+      <a href="#hero" class="flex items-center gap-3 font-display text-sm font-bold uppercase tracking-[0.18em] text-slate-900 dark:text-white">
+        <img
+          src="./images/portrait.jpg"
+          alt="Ajith D"
+          width="30"
+          height="30"
+          class="h-7 w-7 rounded-full object-cover ring-1 ring-accent-500/60"
+        />
+        <span>Ajith<span class="text-accent-500">.Studio</span></span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden items-center gap-8 font-mono text-xs uppercase tracking-widest text-slate-600 md:flex dark:text-slate-300">
+        <a href="#projects" class="cosmos-link hover:text-accent-500"><span class="cosmos-link-inner"><span>Work</span><span>Work</span></span></a>
+        <a href="#skills" class="cosmos-link hover:text-accent-500"><span class="cosmos-link-inner"><span>Capabilities</span><span>Capabilities</span></span></a>
+        <a href="#experience" class="cosmos-link hover:text-accent-500"><span class="cosmos-link-inner"><span>Experience</span><span>Experience</span></span></a>
+        <a href="#about" class="cosmos-link hover:text-accent-500"><span class="cosmos-link-inner"><span>About</span><span>About</span></span></a>
+        <a href="#contact" class="cosmos-link hover:text-accent-500"><span class="cosmos-link-inner"><span>Contact</span><span>Contact</span></span></a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-700 transition hover:border-accent-500 hover:text-accent-500 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"
+        >
+          <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button
+          id="cosmos-menu-btn"
+          type="button"
+          aria-label="Open full navigation menu"
+          aria-expanded="false"
+          aria-controls="cosmos-menu-overlay"
+          class="rounded-full border border-slate-300 bg-slate-900 px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest text-white transition hover:border-accent-500 hover:bg-accent-600 dark:border-white/20 dark:bg-white dark:text-slate-950 dark:hover:bg-accent-400 dark:hover:text-white"
+        >
+          MENU
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cosmos Full-Screen Menu Overlay -->
+  <div
+    id="cosmos-menu-overlay"
+    class="pointer-events-none fixed inset-0 z-40 flex flex-col justify-between bg-white/95 px-6 pt-28 pb-10 opacity-0 backdrop-blur-2xl transition-opacity duration-300 sm:px-12 dark:bg-[#05050a]/95"
+  >
+    <div class="mx-auto grid w-full max-w-6xl gap-10 md:grid-cols-12">
+      <nav aria-label="Full screen menu" class="flex flex-col gap-3 md:col-span-7">
+        <a href="#hero" class="cosmos-menu-link font-display text-4xl font-extrabold tracking-tight text-slate-900 transition hover:text-accent-500 sm:text-6xl dark:text-white">01 · Studio</a>
+        <a href="#projects" class="cosmos-menu-link font-display text-4xl font-extrabold tracking-tight text-slate-900 transition hover:text-accent-500 sm:text-6xl dark:text-white">02 · Selected Work</a>
+        <a href="#skills" class="cosmos-menu-link font-display text-4xl font-extrabold tracking-tight text-slate-900 transition hover:text-accent-500 sm:text-6xl dark:text-white">03 · Capabilities</a>
+        <a href="#experience" class="cosmos-menu-link font-display text-4xl font-extrabold tracking-tight text-slate-900 transition hover:text-accent-500 sm:text-6xl dark:text-white">04 · Experience</a>
+        <a href="#contact" class="cosmos-menu-link font-display text-4xl font-extrabold tracking-tight text-slate-900 transition hover:text-accent-500 sm:text-6xl dark:text-white">05 · Let's Talk</a>
+      </nav>
+      <div class="flex flex-col justify-end gap-6 md:col-span-5">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">Direct Contact</p>
+          <a href="mailto:Ajithdv23@gmail.com" class="mt-2 block font-display text-xl font-semibold text-accent-600 dark:text-accent-400">Ajithdv23@gmail.com</a>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Trichy, Tamil Nadu, India</p>
+        </div>
+        <div data-socials class="flex items-center gap-3"></div>
+      </div>
+    </div>
+    <div class="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-slate-200 pt-6 font-mono text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+      <span>AJITH D · VIDEO EDITOR &amp; GRAPHIC DESIGNER</span>
+      <span>AVAILABLE FOR PROJECTS</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- Editorial 3D Hero -->
+    <section id="hero" class="relative overflow-hidden py-16 sm:py-24">
+      <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-50/90 via-slate-50/65 to-transparent dark:from-[#05050a]/90 dark:via-[#05050a]/65 dark:to-transparent"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-8 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest text-rose-600 dark:text-rose-400">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-rose-500"></span>
+            REC · Video Editor &amp; Visual Designer
+          </div>
+
+          <div class="mt-6 overflow-hidden">
+            <h1 class="hero-reveal font-display text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-slate-900 sm:text-6xl dark:text-white">
+              Visual Stories <span class="text-accent-500">That Move</span> Audiences.
+            </h1>
+          </div>
+
+          <p class="hero-reveal mt-5 font-mono text-base font-medium text-slate-700 sm:text-lg dark:text-slate-300">
+            00:01:24 · <span id="typed-role">Video Editor</span><span class="animate-pulse text-accent-500">|</span>
+          </p>
+
+          <p class="hero-reveal mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">
+            I'm <strong class="font-semibold text-slate-900 dark:text-white">Ajith D</strong> — a Digital Media Professional crafting high-retention video edits, motion graphics, and brand visuals that grow reach and engagement.
+          </p>
+
+          <div class="hero-reveal mt-8 flex flex-wrap items-center gap-4">
+            <button
+              id="open-showreel-btn"
+              type="button"
+              data-cursor="PLAY"
+              class="inline-flex items-center gap-2.5 rounded-full bg-accent-600 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-white shadow-lg shadow-accent-600/25 transition hover:bg-accent-500"
+            >
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3" /></svg>
+              Watch Studio Reel
+            </button>
+            <a
+              href="./resume.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white/80 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-slate-800 backdrop-blur transition hover:border-accent-500 hover:text-accent-500 dark:border-white/20 dark:bg-white/5 dark:text-slate-100"
+            >
+              Download CV
+            </a>
+          </div>
+
+          <div data-socials class="mt-8 flex items-center gap-3"></div>
+        </div>
+
+        <!-- Interactive Floating 3D Studio Object -->
+        <div class="lg:col-span-6">
+          <div class="relative mx-auto max-w-xl">
+            <div id="studio-3d-canvas" data-cursor="DRAG" class="h-[360px] w-full sm:h-[460px]"></div>
+            <div id="studio-mode-buttons" class="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <button type="button" data-mode="cinema" class="studio-mode-btn rounded-full bg-accent-600 px-3 py-1 font-mono text-[11px] font-medium text-white transition">Cinema Lens</button>
+              <button type="button" data-mode="timeline" class="studio-mode-btn rounded-full bg-slate-200/70 px-3 py-1 font-mono text-[11px] font-medium text-slate-700 backdrop-blur transition hover:bg-slate-300/70 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20">Edit Timeline</button>
+              <button type="button" data-mode="wireframe" class="studio-mode-btn rounded-full bg-slate-200/70 px-3 py-1 font-mono text-[11px] font-medium text-slate-700 backdrop-blur transition hover:bg-slate-300/70 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20">Blender 3D</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cosmos Kinetic Marquee Strip -->
+    <div class="overflow-hidden border-y border-slate-200/70 bg-white/50 py-4 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.02]">
+      <div id="cosmos-marquee-track" class="flex w-max items-center gap-8 whitespace-nowrap font-mono text-xs uppercase tracking-[0.25em] text-slate-600 dark:text-slate-300">
+        <span>Premiere Pro</span><span class="text-accent-500">◆</span>
+        <span>After Effects</span><span class="text-rose-500">◆</span>
+        <span>CapCut</span><span class="text-sky-500">◆</span>
+        <span>Photoshop</span><span class="text-accent-500">◆</span>
+        <span>Affinity</span><span class="text-rose-500">◆</span>
+        <span>Canva</span><span class="text-sky-500">◆</span>
+        <span>Blender 3D</span><span class="text-accent-500">◆</span>
+        <span>Brand Storytelling</span><span class="text-rose-500">◆</span>
+        <span>Premiere Pro</span><span class="text-accent-500">◆</span>
+        <span>After Effects</span><span class="text-rose-500">◆</span>
+        <span>CapCut</span><span class="text-sky-500">◆</span>
+        <span>Photoshop</span><span class="text-accent-500">◆</span>
+        <span>Affinity</span><span class="text-rose-500">◆</span>
+        <span>Canva</span><span class="text-sky-500">◆</span>
+        <span>Blender 3D</span><span class="text-accent-500">◆</span>
+        <span>Brand Storytelling</span><span class="text-rose-500">◆</span>
+      </div>
+    </div>
+
+    <!-- Client Impact Strip -->
+    <section aria-label="Studio brands and impact" class="py-10">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div id="brands-strip" class="gsap-fade-up grid gap-4 md:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- Selected Work & Projects -->
+    <section id="projects" class="py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="gsap-fade-up flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-500">01 / Selected Work</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">Reels, Commercials &amp; Design</h2>
+          </div>
+          <div id="showcase-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="showcase-grid" class="gsap-fade-up mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+
+        <!-- Before / After Color Grading Comparison -->
+        <div class="gsap-fade-up mt-16 grid items-center gap-8 rounded-3xl border border-slate-200/80 bg-white/75 p-6 shadow-sm backdrop-blur-xl sm:p-10 lg:grid-cols-12 dark:border-white/10 dark:bg-white/[0.03]">
+          <div class="lg:col-span-5">
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-rose-500">Post-Production Craft</p>
+            <h3 class="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">RAW Log vs. Graded Master</h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Drag the comparison slider to inspect tonal contrast, saturation, and cinematic color balancing applied during post-production.
+            </p>
+            <div class="mt-5">
+              <label for="before-after-range" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Scrub Split Comparison</label>
+              <input id="before-after-range" type="range" min="5" max="95" value="52" class="mt-2 w-full accent-accent-600" />
+            </div>
+          </div>
+          <div class="lg:col-span-7">
+            <div id="before-after-container" data-cursor="DRAG" class="relative aspect-[16/10] w-full select-none overflow-hidden rounded-2xl border border-slate-200 shadow-xl dark:border-white/15">
+              <!-- Graded Master (Right / Full) -->
+              <img
+                src="./images/profile-square.jpg"
+                alt="Color graded final look"
+                class="h-full w-full object-cover object-top"
+              />
+              <span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-emerald-400 backdrop-blur">Graded Master</span>
+
+              <!-- RAW Log (Left Clipped) -->
+              <div id="before-after-overlay" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 48% 0 0);">
+                <img
+                  src="./images/profile-square.jpg"
+                  alt="Raw ungraded camera footage"
+                  class="h-full w-full object-cover object-top"
+                  style="filter: saturate(0.28) contrast(0.76) brightness(1.02);"
+                />
+                <span class="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-300 backdrop-blur">RAW Log</span>
+              </div>
+
+              <!-- Split Handle -->
+              <div id="before-after-handle" class="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]" style="left: 52%;">
+                <div class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-accent-600 text-xs font-bold text-white shadow-lg">
+                  &harr;
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="featured-project" class="gsap-fade-up mt-12"></div>
+
+        <div class="gsap-fade-up mt-14">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <h3 class="font-display text-xl font-semibold text-slate-900 dark:text-white">Open-Source &amp; Web Experiments</h3>
+            <div class="flex flex-wrap items-center gap-4">
+              <span id="repo-status" class="font-mono text-xs text-slate-500 dark:text-slate-400">Loading GitHub repositories...</span>
+              <div id="repo-filters" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div id="repos-grid" class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div class="h-44 animate-pulse rounded-2xl border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-slate-900"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities & Service Packages Section -->
+    <section id="skills" class="border-t border-slate-200/60 bg-white/60 py-24 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/50">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="gsap-fade-up max-w-2xl">
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-500">02 / Capabilities &amp; Packages</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">Editing, Motion &amp; Design Stack</h2>
+        </div>
+
+        <div id="skills-grid" class="mt-12 grid gap-6 md:grid-cols-3"></div>
+
+        <div class="gsap-fade-up mt-16">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-rose-500">Book Services</p>
+              <h3 class="mt-1 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Studio Packages</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Pick a package to pre-fill your project brief.</p>
+          </div>
+          <div id="services-grid" class="grid gap-6 md:grid-cols-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience & Education Section -->
+    <section id="experience" class="py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="gsap-fade-up max-w-2xl">
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-500">03 / Career Timeline</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">Experience &amp; Education</h2>
+        </div>
+
+        <div class="gsap-fade-up mt-12 grid gap-12 lg:grid-cols-2">
+          <div>
+            <h3 class="mb-6 font-mono text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">Work Experience</h3>
+            <div id="experience-list"></div>
+          </div>
+          <div>
+            <h3 class="mb-6 font-mono text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">Education</h3>
+            <div id="education-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="border-t border-slate-200/60 bg-white/60 py-24 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/50">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="gsap-fade-up grid items-center gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <div id="about-3d-card"></div>
+          </div>
+          <div class="lg:col-span-6">
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-500">04 / About</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Precision Meets Visual Storytelling</h2>
+            <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+              From shooting and post-production to motion graphics and brand design, I craft visual stories that capture attention and grow audiences. With a B.E. in Computer Science Engineering and hands-on experience across publishing, manufacturing, and retail brands, I blend technical precision with creative storytelling.
+            </p>
+          </div>
+        </div>
+
+        <div class="gsap-fade-up mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-tilt-card class="tilt-3d rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Social Growth</p>
+            <p class="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">+60% Instagram Reach</p>
+          </div>
+          <div data-tilt-card class="tilt-3d rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Based In</p>
+            <p class="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">Trichy, TN, India</p>
+          </div>
+          <div data-tilt-card class="tilt-3d rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Languages</p>
+            <p class="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">English &amp; Tamil</p>
+          </div>
+          <div data-tilt-card class="tilt-3d rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Education</p>
+            <p class="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">B.E. CSE (CGPA 6.5)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="gsap-fade-up grid gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-500">05 / Contact</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">Let's Create Something Memorable</h2>
+            <p class="mt-4 text-slate-600 dark:text-slate-400">
+              Need a video editor, motion designer, or creative collaborator? Send a message or reach out directly.
+            </p>
+
+            <div class="mt-8 space-y-4 text-sm">
+              <div class="rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+                <p class="font-mono text-xs uppercase text-slate-500 dark:text-slate-400">Email</p>
+                <a href="mailto:Ajithdv23@gmail.com" class="mt-1 block font-semibold text-accent-600 hover:underline dark:text-accent-400">
+                  Ajithdv23@gmail.com
+                </a>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+                <p class="font-mono text-xs uppercase text-slate-500 dark:text-slate-400">Location</p>
+                <p class="mt-1 font-semibold text-slate-900 dark:text-white">Trichy, Tamil Nadu, India</p>
+              </div>
+            </div>
+
+            <div data-socials class="mt-6 flex items-center gap-3"></div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form
+              id="contact-form"
+              class="rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-xl backdrop-blur-xl sm:p-8 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="name" class="block font-mono text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">Name</label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 dark:border-white/15 dark:bg-slate-950/80 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label for="email" class="block font-mono text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">Email</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 dark:border-white/15 dark:bg-slate-950/80 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <label for="subject" class="block font-mono text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">Subject</label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  required
+                  placeholder="Video editing, branding, or motion project"
+                  class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 dark:border-white/15 dark:bg-slate-950/80 dark:text-white"
+                />
+              </div>
+
+              <div class="mt-5">
+                <label for="message" class="block font-mono text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">Message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="4"
+                  required
+                  placeholder="Tell me about your project..."
+                  class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 dark:border-white/15 dark:bg-slate-950/80 dark:text-white"
+                ></textarea>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <button
+                  id="form-submit"
+                  type="submit"
+                  class="inline-flex items-center justify-center rounded-full bg-accent-600 px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-white shadow-lg shadow-accent-600/25 transition hover:bg-accent-500 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Send Message
+                </button>
+                <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Powered by Web3Forms</p>
+              </div>
+              <div id="form-status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Showreel Modal -->
+  <div
+    id="showreel-modal"
+    class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 opacity-0 backdrop-blur-xl transition-opacity duration-300"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="showreel-title"
+  >
+    <div class="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-slate-950 p-6 text-white shadow-2xl sm:p-8">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-accent-400">Studio Showreel</p>
+          <h3 id="showreel-title" class="mt-1 font-display text-xl font-bold">Ajith D — Video Editing &amp; Motion Reel</h3>
+        </div>
+        <button
+          id="close-showreel-btn"
+          type="button"
+          aria-label="Close showreel modal"
+          class="rounded-full border border-white/20 px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-slate-200 transition hover:border-accent-400 hover:text-accent-400"
+        >
+          CLOSE
+        </button>
+      </div>
+      <div id="showreel-stage" class="mt-6 aspect-video w-full"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200/70 py-8 text-center font-mono text-xs uppercase tracking-widest text-slate-500 dark:border-white/10 dark:text-slate-400">
+    <div class="mx-auto max-w-7xl px-4 sm:px-8">
+      <p>&copy; <span id="footer-year">2026</span> Ajith D (Ajith.Studio) · Built with Three.js, GSAP &amp; Lenis.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

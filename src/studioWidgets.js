@@ -1,0 +1,351 @@
+import { PROFILE } from './data/profile.js';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+// ---------------------------------------------------------------------------
+// 1. Client Brand Strip & Service Booking Packages
+// ---------------------------------------------------------------------------
+export function renderBrandsStrip() {
+  const container = document.getElementById('brands-strip');
+  if (!container) return;
+
+  container.innerHTML = PROFILE.brands
+    .map(
+      (b) => `
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white/75 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-accent-500">${escapeHtml(b.period)}</span>
+          <span class="rounded-full bg-accent-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-accent-600 dark:text-accent-300">${escapeHtml(b.metric)}</span>
+        </div>
+        <p class="mt-2 font-display text-base font-bold text-slate-900 dark:text-white">${escapeHtml(b.name)}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(b.role)}</p>
+      </div>`
+    )
+    .join('');
+}
+
+export function renderServicePackages() {
+  const grid = document.getElementById('services-grid');
+  if (!grid) return;
+
+  grid.innerHTML = PROFILE.services
+    .map(
+      (svc) => `
+      <article data-tilt-card data-cursor="BOOK" class="tilt-3d flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur transition hover:border-accent-500/60 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full bg-accent-500/15 px-3 py-1 font-mono text-[11px] font-medium text-accent-600 dark:text-accent-300">${escapeHtml(svc.badge)}</span>
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(svc.turnaround)}</span>
+          </div>
+          <h3 class="mt-4 font-display text-xl font-bold text-slate-900 dark:text-white">${escapeHtml(svc.title)}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(svc.summary)}</p>
+          <ul class="mt-5 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            ${svc.deliverables
+              .map(
+                (item) =>
+                  `<li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-500"></span><span>${escapeHtml(item)}</span></li>`
+              )
+              .join('')}
+          </ul>
+        </div>
+        <button
+          type="button"
+          data-book-subject="${escapeHtml(svc.subject)}"
+          class="book-service-btn mt-6 inline-flex w-full items-center justify-center rounded-full border border-slate-300 bg-slate-900 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-widest text-white transition hover:border-accent-500 hover:bg-accent-600 dark:border-white/20 dark:bg-white dark:text-slate-950 dark:hover:bg-accent-400 dark:hover:text-white"
+        >
+          Book This Package →
+        </button>
+      </article>`
+    )
+    .join('');
+
+  grid.querySelectorAll('.book-service-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const subjectInput = document.getElementById('subject');
+      const messageInput = document.getElementById('message');
+      const contactSection = document.getElementById('contact');
+      const subjectText = btn.dataset.bookSubject || '';
+
+      if (subjectInput) subjectInput.value = subjectText;
+      if (messageInput && !messageInput.value.trim()) {
+        messageInput.value = `Hi Ajith, I'd like to discuss ${subjectText.replace('Booking: ', '')} for my upcoming project.`;
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+      }
+      setTimeout(() => messageInput?.focus(), 450);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 2. Interactive Before / After Color Grading Slider
+// ---------------------------------------------------------------------------
+export function initBeforeAfterSlider() {
+  const container = document.getElementById('before-after-container');
+  const afterLayer = document.getElementById('before-after-overlay');
+  const handle = document.getElementById('before-after-handle');
+  const range = document.getElementById('before-after-range');
+  if (!container || !afterLayer || !handle || !range) return;
+
+  const setSplit = (pct) => {
+    const clamped = Math.max(5, Math.min(95, Number(pct)));
+    afterLayer.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+    handle.style.left = `${clamped}%`;
+    range.value = String(Math.round(clamped));
+  };
+
+  setSplit(52);
+
+  range.addEventListener('input', (e) => {
+    setSplit(e.target.value);
+  });
+
+  let dragging = false;
+  const updateFromClientX = (clientX) => {
+    const rect = container.getBoundingClientRect();
+    const pct = ((clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+    setSplit(pct);
+  };
+
+  container.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    container.setPointerCapture?.(e.pointerId);
+    updateFromClientX(e.clientX);
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (dragging) updateFromClientX(e.clientX);
+  });
+  window.addEventListener('pointerup', () => {
+    dragging = false;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 3. Filterable Reel & Poster Showcase Gallery + Interactive Reel Player
+// ---------------------------------------------------------------------------
+export function initShowcaseGallery(onOpenWork) {
+  const filterBar = document.getElementById('showcase-filters');
+  const grid = document.getElementById('showcase-grid');
+  if (!filterBar || !grid) return;
+
+  const categories = ['All', ...new Set(PROFILE.showcaseWorks.map((w) => w.category))];
+  let activeCat = 'All';
+
+  const renderCards = () => {
+    const items =
+      activeCat === 'All'
+        ? PROFILE.showcaseWorks
+        : PROFILE.showcaseWorks.filter((w) => w.category === activeCat);
+
+    grid.innerHTML = items
+      .map((work) => {
+        const isStatic = work.category === 'Posters & Branding';
+        const cursorLabel = isStatic ? 'VIEW' : 'PLAY';
+        return `
+        <article
+          data-tilt-card
+          data-cursor="${cursorLabel}"
+          data-work-id="${escapeHtml(work.id)}"
+          class="showcase-card tilt-3d group cursor-pointer overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur transition hover:border-accent-500/60 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]"
+        >
+          <div class="relative aspect-video overflow-hidden bg-slate-950">
+            <div
+              class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105"
+              style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"
+            ></div>
+            <!-- Animated timeline bars on hover -->
+            <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
+              <span class="h-3 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-6"></span>
+              <span class="h-5 w-1.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:h-9"></span>
+              <span class="h-2 w-1.5 rounded-full bg-rose-400 transition-all duration-300 group-hover:h-7"></span>
+              <span class="h-6 w-1.5 rounded-full bg-sky-400 transition-all duration-300 group-hover:h-4"></span>
+              <span class="h-4 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-8"></span>
+            </div>
+            <div class="relative flex h-full flex-col justify-between p-5 text-white">
+              <div class="flex items-center justify-between font-mono text-[11px]">
+                <span class="rounded-full bg-black/50 px-2.5 py-0.5 backdrop-blur">${escapeHtml(work.category)}</span>
+                <span class="rounded-full bg-black/50 px-2.5 py-0.5 text-slate-300 backdrop-blur">${escapeHtml(work.duration)}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold text-accent-300">${escapeHtml(work.metric)}</span>
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition group-hover:scale-110 group-hover:bg-accent-600">
+                  <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(work.client)}</p>
+            <h3 class="mt-1.5 font-display text-lg font-bold text-slate-900 group-hover:text-accent-500 dark:text-white">
+              ${escapeHtml(work.title)}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(work.description)}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${work.tools
+                .map(
+                  (t) =>
+                    `<span class="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-white/10 dark:text-slate-200">${escapeHtml(t)}</span>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+
+    grid.querySelectorAll('.showcase-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const work = PROFILE.showcaseWorks.find((w) => w.id === card.dataset.workId);
+        if (work && onOpenWork) onOpenWork(work);
+      });
+    });
+  };
+
+  const renderFilters = () => {
+    filterBar.innerHTML = categories
+      .map((cat) => {
+        const active = cat === activeCat;
+        return `
+        <button
+          type="button"
+          data-cat="${escapeHtml(cat)}"
+          class="rounded-full px-3.5 py-1.5 font-mono text-xs transition ${
+            active
+              ? 'bg-accent-600 text-white shadow-sm'
+              : 'bg-slate-200/70 text-slate-700 hover:bg-slate-300/70 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20'
+          }"
+        >
+          ${escapeHtml(cat)}
+        </button>`;
+      })
+      .join('');
+
+    filterBar.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat || 'All';
+        renderFilters();
+        renderCards();
+      });
+    });
+  };
+
+  renderFilters();
+  renderCards();
+}
+
+export function initShowreelPlayer() {
+  const modal = document.getElementById('showreel-modal');
+  const openBtn = document.getElementById('open-showreel-btn');
+  const closeBtn = document.getElementById('close-showreel-btn');
+  const titleEl = document.getElementById('showreel-title');
+  const stageEl = document.getElementById('showreel-stage');
+  if (!modal || !openBtn || !closeBtn || !stageEl) return null;
+
+  let rafId = null;
+
+  const stopCanvasReel = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const startCanvasReel = (work) => {
+    stopCanvasReel();
+    const activeTitle = work?.title || 'Ajith D — Commercial & Reels Showreel';
+    const activeClient = work?.client || 'Maria Publisher · Frigate · Cake Waves';
+    const activeAccent = work?.accent || '#8b5cf6';
+    if (titleEl) titleEl.textContent = activeTitle;
+
+    if (PROFILE.showreelEmbedUrl || work?.videoUrl) {
+      const url = work?.videoUrl || PROFILE.showreelEmbedUrl;
+      stageEl.innerHTML = `<iframe src="${escapeHtml(url)}" class="h-full w-full rounded-2xl" allow="autoplay; fullscreen" allowfullscreen title="${escapeHtml(activeTitle)}"></iframe>`;
+      return;
+    }
+
+    stageEl.innerHTML = `
+      <div class="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#080812]">
+        <canvas id="reel-preview-canvas" class="absolute inset-0 h-full w-full"></canvas>
+        <div class="relative z-10 flex items-center justify-between p-4 font-mono text-[11px] text-white/80">
+          <span class="inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1 backdrop-blur">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-rose-500"></span>
+            REC · 1920×1080 · 60 FPS
+          </span>
+          <span class="rounded-full bg-black/60 px-3 py-1 backdrop-blur">${escapeHtml(activeClient)}</span>
+        </div>
+        <div class="relative z-10 p-5 text-left">
+          <p class="font-mono text-xs uppercase tracking-widest text-accent-300">Interactive Motion Preview</p>
+          <p class="mt-1 font-display text-xl font-bold text-white sm:text-2xl">${escapeHtml(activeTitle)}</p>
+          <p class="mt-1 text-xs text-slate-300">Premiere Pro · After Effects · CapCut · Photoshop · Blender</p>
+        </div>
+      </div>`;
+
+    const canvas = document.getElementById('reel-preview-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let t = 0;
+    const draw = () => {
+      const w = (canvas.width = canvas.clientWidth || 640);
+      const h = (canvas.height = canvas.clientHeight || 360);
+      t += 0.025;
+
+      ctx.fillStyle = '#070710';
+      ctx.fillRect(0, 0, w, h);
+
+      // Glowing kinetic bars (audio / timeline beat simulation)
+      const bars = 28;
+      const barW = w / (bars * 1.6);
+      for (let i = 0; i < bars; i++) {
+        const amp = (Math.sin(t * 2.2 + i * 0.45) * 0.5 + 0.5) * (h * 0.42) + 12;
+        const x = (w - bars * barW * 1.4) / 2 + i * barW * 1.4;
+        const y = (h - amp) / 2;
+        ctx.fillStyle = i % 3 === 0 ? activeAccent : i % 3 === 1 ? '#f43f5e' : '#38bdf8';
+        ctx.globalAlpha = 0.35 + (amp / h) * 0.5;
+        ctx.fillRect(x, y, barW, amp);
+      }
+
+      // Moving playhead line
+      ctx.globalAlpha = 0.85;
+      const px = ((t * 45) % w);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px, 0, 2, h);
+
+      rafId = requestAnimationFrame(draw);
+    };
+    draw();
+  };
+
+  const setOpen = (open, work = null) => {
+    modal.classList.toggle('pointer-events-none', !open);
+    modal.classList.toggle('opacity-0', !open);
+    modal.classList.toggle('pointer-events-auto', open);
+    modal.classList.toggle('opacity-100', open);
+    if (open) {
+      startCanvasReel(work);
+    } else {
+      stopCanvasReel();
+    }
+  };
+
+  openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
+  return { openWork: (work) => setOpen(true, work) };
+}

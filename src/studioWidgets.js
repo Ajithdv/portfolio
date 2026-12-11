@@ -138,58 +138,69 @@ export function initShowcaseGallery(onOpenWork) {
 
   const categories = ['All', ...new Set(PROFILE.showcaseWorks.map((w) => w.category))];
   let activeCat = 'All';
+  let showAll = false;
 
   const renderCards = () => {
-    const items =
+    const filtered =
       activeCat === 'All'
         ? PROFILE.showcaseWorks
         : PROFILE.showcaseWorks.filter((w) => w.category === activeCat);
 
-    grid.innerHTML = items
+    const items = activeCat === 'All' && !showAll ? filtered.slice(0, 6) : filtered;
+
+    const cardsHtml = items
       .map((work) => {
-        const isStatic = work.category === 'Posters & Branding';
-        const cursorLabel = isStatic ? 'VIEW' : 'PLAY';
+        const hasExternal = Boolean(work.externalUrl);
+        const cursorLabel = hasExternal ? 'VIEW' : 'PLAY';
+        const actionIcon = hasExternal
+          ? `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`
+          : `<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+
         return `
         <article
           data-tilt-card
           data-cursor="${cursorLabel}"
           data-work-id="${escapeHtml(work.id)}"
-          class="showcase-card tilt-3d group cursor-pointer overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur transition hover:border-accent-500/60 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]"
+          class="showcase-card tilt-3d group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur transition hover:border-accent-500/60 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]"
         >
-          <div class="relative aspect-video overflow-hidden bg-slate-950">
-            <div
-              class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105"
-              style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"
-            ></div>
-            <!-- Animated timeline bars on hover -->
-            <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
-              <span class="h-3 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-6"></span>
-              <span class="h-5 w-1.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:h-9"></span>
-              <span class="h-2 w-1.5 rounded-full bg-rose-400 transition-all duration-300 group-hover:h-7"></span>
-              <span class="h-6 w-1.5 rounded-full bg-sky-400 transition-all duration-300 group-hover:h-4"></span>
-              <span class="h-4 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-8"></span>
+          <div>
+            <div class="relative aspect-video overflow-hidden bg-slate-950">
+              <div
+                class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105"
+                style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"
+              ></div>
+              <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
+                <span class="h-3 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-6"></span>
+                <span class="h-5 w-1.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:h-9"></span>
+                <span class="h-2 w-1.5 rounded-full bg-rose-400 transition-all duration-300 group-hover:h-7"></span>
+                <span class="h-6 w-1.5 rounded-full bg-sky-400 transition-all duration-300 group-hover:h-4"></span>
+                <span class="h-4 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-8"></span>
+              </div>
+              <div class="relative flex h-full flex-col justify-between p-5 text-white">
+                <div class="flex items-center justify-between font-mono text-[11px]">
+                  <span class="rounded-full bg-black/50 px-2.5 py-0.5 backdrop-blur">${escapeHtml(work.category)}</span>
+                  <span class="rounded-full bg-black/50 px-2.5 py-0.5 text-slate-300 backdrop-blur">${escapeHtml(work.duration)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-semibold text-accent-300">${escapeHtml(work.metric)}</span>
+                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition group-hover:scale-110 group-hover:bg-accent-600">
+                    ${actionIcon}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div class="relative flex h-full flex-col justify-between p-5 text-white">
-              <div class="flex items-center justify-between font-mono text-[11px]">
-                <span class="rounded-full bg-black/50 px-2.5 py-0.5 backdrop-blur">${escapeHtml(work.category)}</span>
-                <span class="rounded-full bg-black/50 px-2.5 py-0.5 text-slate-300 backdrop-blur">${escapeHtml(work.duration)}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-xs font-semibold text-accent-300">${escapeHtml(work.metric)}</span>
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition group-hover:scale-110 group-hover:bg-accent-600">
-                  <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                </span>
-              </div>
+
+            <div class="p-6 pb-4">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(work.client)}</p>
+              <h3 class="mt-1.5 font-display text-lg font-bold text-slate-900 group-hover:text-accent-500 dark:text-white">
+                ${escapeHtml(work.title)}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(work.description)}</p>
             </div>
           </div>
 
-          <div class="p-6">
-            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(work.client)}</p>
-            <h3 class="mt-1.5 font-display text-lg font-bold text-slate-900 group-hover:text-accent-500 dark:text-white">
-              ${escapeHtml(work.title)}
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(work.description)}</p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-6 pb-6 pt-2">
+            <div class="flex flex-wrap gap-1.5">
               ${work.tools
                 .map(
                   (t) =>
@@ -197,17 +208,47 @@ export function initShowcaseGallery(onOpenWork) {
                 )
                 .join('')}
             </div>
+            ${
+              hasExternal
+                ? `<a href="${escapeHtml(work.externalUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-accent-500 hover:underline">LinkedIn &nearr;</a>`
+                : ''
+            }
           </div>
         </article>`;
       })
       .join('');
 
+    const toggleBtn =
+      activeCat === 'All' && filtered.length > 6
+        ? `<div class="col-span-full mt-2 flex justify-center">
+            <button id="toggle-all-works" type="button" class="rounded-full border border-slate-300 bg-white/80 px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-widest text-slate-800 backdrop-blur transition hover:border-accent-500 hover:text-accent-500 dark:border-white/20 dark:bg-white/5 dark:text-slate-100">
+              ${showAll ? 'Show Fewer' : `Show All ${filtered.length} Works`}
+            </button>
+          </div>`
+        : '';
+
+    grid.innerHTML = cardsHtml + toggleBtn;
+
     grid.querySelectorAll('.showcase-card').forEach((card) => {
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
         const work = PROFILE.showcaseWorks.find((w) => w.id === card.dataset.workId);
-        if (work && onOpenWork) onOpenWork(work);
+        if (!work) return;
+        if (work.externalUrl) {
+          window.open(work.externalUrl, '_blank', 'noopener,noreferrer');
+        } else if (onOpenWork) {
+          onOpenWork(work);
+        }
       });
     });
+
+    const toggleEl = document.getElementById('toggle-all-works');
+    if (toggleEl) {
+      toggleEl.addEventListener('click', () => {
+        showAll = !showAll;
+        renderCards();
+      });
+    }
   };
 
   const renderFilters = () => {

@@ -66,6 +66,7 @@ export const PROFILE = {
       description:
         'Dynamic multi-cam podcast highlight reel edited with clean lower thirds, pacing, and crisp dialogue audio.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_leadership-frigatepodcast-legacybuilding-activity-7428400133165449216-Zf8c',
+      previewImg: './works/frigate-podcast-leadership.jpg',
       videoUrl: '',
     },
     {
@@ -80,6 +81,7 @@ export const PROFILE = {
       description:
         'Short-form founder insight clip crafted for LinkedIn engagement with kinetic captions and tight story hooks.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_entrepreneurship-manufacturingmadeeasy-deeptech-activity-7425169169882501123-Yllp',
+      previewImg: './works/frigate-podcast-deeptech.jpg',
       videoUrl: '',
     },
     {
@@ -94,6 +96,7 @@ export const PROFILE = {
       description:
         'Executive podcast teaser highlighting global manufacturing scale and crisp visual pacing.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_frigatemanufacturing-globalmanufacturing-activity-7422964768988217344-MSkY',
+      previewImg: './works/frigate-podcast-global.jpg',
       videoUrl: '',
     },
     {
@@ -108,6 +111,7 @@ export const PROFILE = {
       description:
         'High-impact B2B storytelling carousel showcasing manufacturing journey from shop floor to global customers.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_from-shop-floor-to-world-stage-activity-7441761847210500096-kvOE',
+      previewImg: './works/frigate-carousel-shopfloor.jpg',
       videoUrl: '',
     },
     {
@@ -122,6 +126,7 @@ export const PROFILE = {
       description:
         'Industrial engineering case-study carousel breaking down precision flange manufacturing for a US client.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_complex-flange-components-for-texas-pump-activity-7437839832569073664-baAz',
+      previewImg: './works/frigate-carousel-flange.jpg',
       videoUrl: '',
     },
     {
@@ -136,6 +141,7 @@ export const PROFILE = {
       description:
         'Problem-to-solution B2B carousel explaining precision defence OEM supply-chain execution.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_spanish-defence-oem-painpoint-solved-activity-7434508108053397504-j_-3',
+      previewImg: './works/frigate-carousel-defence.jpg',
       videoUrl: '',
     },
     {
@@ -150,6 +156,7 @@ export const PROFILE = {
       description:
         'Monthly milestone recap carousel designed for clean hierarchy and mobile swipe readability.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_january-in-action-activity-7430228778703831040-KR_0',
+      previewImg: './works/frigate-carousel-january.jpg',
       videoUrl: '',
     },
     {
@@ -164,6 +171,7 @@ export const PROFILE = {
       description:
         'Year-end highlights carousel combining key metrics, milestones, and brand visuals.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_closing-the-year-strong-activity-7419737944103596032-W-H_',
+      previewImg: './works/frigate-carousel-closing.jpg',
       videoUrl: '',
     },
     {
@@ -178,6 +186,7 @@ export const PROFILE = {
       description:
         'Festive Eid Mubarak social campaign graphic designed with clean typography and brand alignment.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_frigate-frigatemanufacturing-eidmubarak-activity-7441001299661381633-7ZkY',
+      previewImg: './works/frigate-post-eid.jpg',
       videoUrl: '',
     },
     {
@@ -192,6 +201,7 @@ export const PROFILE = {
       description:
         'Pongal 2026 celebration creative blending traditional festive warmth with Frigate brand identity.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_frigate-frigatemanufacturing-pongal2026-activity-7417392607149973506-HG5R',
+      previewImg: './works/frigate-post-pongal.jpg',
       videoUrl: '',
     },
     {

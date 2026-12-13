@@ -165,17 +165,19 @@ export function initShowcaseGallery(onOpenWork) {
         >
           <div>
             <div class="relative aspect-video overflow-hidden bg-slate-950">
-              <div
-                class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105"
-                style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"
-              ></div>
-              <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
-                <span class="h-3 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-6"></span>
-                <span class="h-5 w-1.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:h-9"></span>
-                <span class="h-2 w-1.5 rounded-full bg-rose-400 transition-all duration-300 group-hover:h-7"></span>
-                <span class="h-6 w-1.5 rounded-full bg-sky-400 transition-all duration-300 group-hover:h-4"></span>
-                <span class="h-4 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-8"></span>
-              </div>
+              ${
+                work.previewImg
+                  ? `<img src="${escapeHtml(work.previewImg)}" alt="${escapeHtml(work.title)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover:scale-105" />
+                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/55"></div>`
+                  : `<div class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105" style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"></div>
+                     <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
+                       <span class="h-3 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-6"></span>
+                       <span class="h-5 w-1.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:h-9"></span>
+                       <span class="h-2 w-1.5 rounded-full bg-rose-400 transition-all duration-300 group-hover:h-7"></span>
+                       <span class="h-6 w-1.5 rounded-full bg-sky-400 transition-all duration-300 group-hover:h-4"></span>
+                       <span class="h-4 w-1.5 rounded-full bg-white/70 transition-all duration-300 group-hover:h-8"></span>
+                     </div>`
+              }
               <div class="relative flex h-full flex-col justify-between p-5 text-white">
                 <div class="flex items-center justify-between font-mono text-[11px]">
                   <span class="rounded-full bg-black/50 px-2.5 py-0.5 backdrop-blur">${escapeHtml(work.category)}</span>

@@ -500,10 +500,14 @@ function init3DCardTilt() {
     const card = e.target.closest('[data-tilt-card]');
     if (!card) return;
     const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    const x = localX / rect.width - 0.5;
+    const y = localY / rect.height - 0.5;
     const rotateY = x * 10;
     const rotateX = -y * 10;
+    card.style.setProperty('--mx', `${localX.toFixed(1)}px`);
+    card.style.setProperty('--my', `${localY.toFixed(1)}px`);
     card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(6px)`;
   });
 

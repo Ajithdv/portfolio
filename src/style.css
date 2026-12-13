@@ -32,9 +32,54 @@
 }
 
 .tilt-3d {
+  position: relative;
+  overflow: hidden;
   transform-style: preserve-3d;
   transition: transform 0.22s ease-out, box-shadow 0.22s ease-out, border-color 0.22s ease-out;
   will-change: transform;
+}
+
+.tilt-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(167, 139, 250, 0.95),
+    rgba(244, 63, 94, 0.55) 45%,
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.tilt-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(139, 92, 246, 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tilt-3d:hover::before,
+.tilt-3d:hover::after {
+  opacity: 1;
 }
 
 /* Custom Magnetic Studio Cursor */
@@ -74,6 +119,11 @@
   .tilt-3d {
     transform: none !important;
     transition: none;
+  }
+
+  .tilt-3d::before,
+  .tilt-3d::after {
+    display: none;
   }
 
   #studio-cursor {

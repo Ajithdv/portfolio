@@ -1,3 +1,8 @@
+const buildSlides = (id, count) =>
+  Array.from({ length: count }, (_, i) =>
+    `./works/carousels/${id}/slide-${String(i + 1).padStart(2, '0')}.jpg`
+  );
+
 export const PROFILE = {
   name: 'Ajith D',
   handle: 'Ajithdv',
@@ -106,12 +111,13 @@ export const PROFILE = {
       client: 'Frigate Manufacturing Services',
       metric: 'LinkedIn Carousel',
       tools: ['Photoshop', 'Affinity', 'Brand Design'],
-      duration: 'Carousel Deck',
+      duration: '12 Slides',
       accent: '#f43f5e',
       description:
         'High-impact B2B storytelling carousel showcasing manufacturing journey from shop floor to global customers.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_from-shop-floor-to-world-stage-activity-7441761847210500096-kvOE',
       previewImg: './works/frigate-carousel-shopfloor.jpg',
+      slides: buildSlides('frigate-carousel-shopfloor', 12),
       videoUrl: '',
     },
     {
@@ -121,12 +127,13 @@ export const PROFILE = {
       client: 'Frigate Manufacturing Services',
       metric: 'Case Study Carousel',
       tools: ['Photoshop', 'Canva', 'Technical Visuals'],
-      duration: 'Carousel Deck',
+      duration: '13 Slides',
       accent: '#fb7185',
       description:
         'Industrial engineering case-study carousel breaking down precision flange manufacturing for a US client.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_complex-flange-components-for-texas-pump-activity-7437839832569073664-baAz',
       previewImg: './works/frigate-carousel-flange.jpg',
+      slides: buildSlides('frigate-carousel-flange', 13),
       videoUrl: '',
     },
     {
@@ -136,12 +143,13 @@ export const PROFILE = {
       client: 'Frigate Manufacturing Services',
       metric: 'Case Study Carousel',
       tools: ['Photoshop', 'Affinity', 'Visual Strategy'],
-      duration: 'Carousel Deck',
+      duration: '10 Slides',
       accent: '#22d3ee',
       description:
         'Problem-to-solution B2B carousel explaining precision defence OEM supply-chain execution.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_spanish-defence-oem-painpoint-solved-activity-7434508108053397504-j_-3',
       previewImg: './works/frigate-carousel-defence.jpg',
+      slides: buildSlides('frigate-carousel-defence', 10),
       videoUrl: '',
     },
     {
@@ -151,12 +159,13 @@ export const PROFILE = {
       client: 'Frigate Manufacturing Services',
       metric: 'LinkedIn Carousel',
       tools: ['Photoshop', 'Canva', 'Social Design'],
-      duration: 'Carousel Deck',
+      duration: '12 Slides',
       accent: '#8b5cf6',
       description:
         'Monthly milestone recap carousel designed for clean hierarchy and mobile swipe readability.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_january-in-action-activity-7430228778703831040-KR_0',
       previewImg: './works/frigate-carousel-january.jpg',
+      slides: buildSlides('frigate-carousel-january', 12),
       videoUrl: '',
     },
     {
@@ -166,12 +175,13 @@ export const PROFILE = {
       client: 'Frigate Manufacturing Services',
       metric: 'Year-End Carousel',
       tools: ['Photoshop', 'Affinity', 'Brand Storytelling'],
-      duration: 'Carousel Deck',
+      duration: '13 Slides',
       accent: '#a78bfa',
       description:
         'Year-end highlights carousel combining key metrics, milestones, and brand visuals.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_closing-the-year-strong-activity-7419737944103596032-W-H_',
       previewImg: './works/frigate-carousel-closing.jpg',
+      slides: buildSlides('frigate-carousel-closing', 13),
       videoUrl: '',
     },
     {

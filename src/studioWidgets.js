@@ -137,8 +137,109 @@ export function initShowcaseGallery(onOpenWork) {
   if (!filterBar || !grid) return;
 
   const categories = ['All', ...new Set(PROFILE.showcaseWorks.map((w) => w.category))];
+  const carouselWorks = PROFILE.showcaseWorks.filter((w) => Array.isArray(w.slides) && w.slides.length > 0);
   let activeCat = 'All';
   let showAll = false;
+  let activeCarouselId = carouselWorks[0]?.id || '';
+  let activeSlideIdx = 0;
+
+  const renderInlineCarouselReader = () => {
+    if (activeCat !== 'Carousels' || carouselWorks.length === 0) return '';
+    const deck = carouselWorks.find((c) => c.id === activeCarouselId) || carouselWorks[0];
+    const slides = deck.slides;
+    const idx = Math.max(0, Math.min(slides.length - 1, activeSlideIdx));
+
+    return `
+      <div id="inline-carousel-reader" class="col-span-full mb-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 p-5 shadow-xl backdrop-blur-xl sm:p-7 dark:border-white/15 dark:bg-slate-950/75">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4 dark:border-white/10">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-widest text-accent-500">Interactive Carousel Reader</p>
+            <h3 class="mt-0.5 font-display text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">${escapeHtml(deck.title)}</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="rounded-full bg-accent-500/15 px-3 py-1 font-mono text-xs font-semibold text-accent-600 dark:text-accent-300">
+              Slide ${idx + 1} / ${slides.length}
+            </span>
+            ${
+              deck.externalUrl
+                ? `<a href="${escapeHtml(deck.externalUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-3.5 py-1.5 font-mono text-xs font-medium text-slate-700 transition hover:border-accent-500 hover:text-accent-500 dark:border-white/20 dark:text-slate-200">LinkedIn &nearr;</a>`
+                : ''
+            }
+          </div>
+        </div>
+
+        <!-- Deck Switcher Pills -->
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${carouselWorks
+            .map((c) => {
+              const isCurrent = c.id === deck.id;
+              return `
+              <button
+                type="button"
+                data-deck-id="${escapeHtml(c.id)}"
+                class="deck-switch-btn rounded-xl px-3 py-1.5 font-mono text-[11px] transition ${
+                  isCurrent
+                    ? 'bg-accent-600 text-white shadow-sm'
+                    : 'bg-slate-200/70 text-slate-700 hover:bg-slate-300/70 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20'
+                }"
+              >
+                ${escapeHtml(c.title)} (${c.slides.length})
+              </button>`;
+            })
+            .join('')}
+        </div>
+
+        <!-- Main Slide Stage -->
+        <div class="relative mt-5 flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-950/95 p-3 sm:p-5 dark:border-white/10">
+          <button
+            id="carousel-prev-btn"
+            type="button"
+            aria-label="Previous slide"
+            class="absolute left-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur transition hover:bg-accent-600"
+          >
+            &larr;
+          </button>
+
+          <img
+            id="carousel-active-slide"
+            src="${escapeHtml(slides[idx])}"
+            alt="${escapeHtml(deck.title)} — Slide ${idx + 1}"
+            class="max-h-[540px] w-auto rounded-xl object-contain shadow-2xl"
+          />
+
+          <button
+            id="carousel-next-btn"
+            type="button"
+            aria-label="Next slide"
+            class="absolute right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur transition hover:bg-accent-600"
+          >
+            &rarr;
+          </button>
+        </div>
+
+        <!-- All Slides Thumbnail Strip -->
+        <div class="mt-4 flex gap-2.5 overflow-x-auto pb-2">
+          ${slides
+            .map(
+              (src, sIdx) => `
+              <button
+                type="button"
+                data-slide-idx="${sIdx}"
+                aria-label="Go to slide ${sIdx + 1}"
+                class="slide-thumb-btn relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                  sIdx === idx
+                    ? 'border-accent-500 ring-2 ring-accent-500/40'
+                    : 'border-transparent opacity-60 hover:opacity-100'
+                }"
+              >
+                <img src="${escapeHtml(src)}" alt="Slide ${sIdx + 1}" loading="lazy" class="h-full w-full object-cover" />
+                <span class="absolute bottom-0.5 right-0.5 rounded bg-black/75 px-1 font-mono text-[9px] text-white">${sIdx + 1}</span>
+              </button>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  };
 
   const renderCards = () => {
     const filtered =
@@ -150,11 +251,14 @@ export function initShowcaseGallery(onOpenWork) {
 
     const cardsHtml = items
       .map((work) => {
+        const hasSlides = Array.isArray(work.slides) && work.slides.length > 0;
         const hasExternal = Boolean(work.externalUrl);
-        const cursorLabel = hasExternal ? 'VIEW' : 'PLAY';
-        const actionIcon = hasExternal
-          ? `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`
-          : `<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+        const cursorLabel = hasSlides ? 'SLIDES' : hasExternal ? 'VIEW' : 'PLAY';
+        const actionIcon = hasSlides
+          ? `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M21 7v10"/></svg>`
+          : hasExternal
+            ? `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`
+            : `<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
 
         return `
         <article
@@ -211,9 +315,11 @@ export function initShowcaseGallery(onOpenWork) {
                 .join('')}
             </div>
             ${
-              hasExternal
-                ? `<a href="${escapeHtml(work.externalUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-accent-500 hover:underline">LinkedIn &nearr;</a>`
-                : ''
+              hasSlides
+                ? `<span class="font-mono text-xs font-semibold text-accent-500">View Slides &rarr;</span>`
+                : hasExternal
+                  ? `<a href="${escapeHtml(work.externalUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-accent-500 hover:underline">LinkedIn &nearr;</a>`
+                  : ''
             }
           </div>
         </article>`;
@@ -229,14 +335,51 @@ export function initShowcaseGallery(onOpenWork) {
           </div>`
         : '';
 
-    grid.innerHTML = cardsHtml + toggleBtn;
+    grid.innerHTML = renderInlineCarouselReader() + cardsHtml + toggleBtn;
+
+    // Wire inline carousel controls when visible
+    const prevBtn = document.getElementById('carousel-prev-btn');
+    const nextBtn = document.getElementById('carousel-next-btn');
+    const deck = carouselWorks.find((c) => c.id === activeCarouselId) || carouselWorks[0];
+    if (prevBtn && deck) {
+      prevBtn.addEventListener('click', () => {
+        activeSlideIdx = (activeSlideIdx - 1 + deck.slides.length) % deck.slides.length;
+        renderCards();
+      });
+    }
+    if (nextBtn && deck) {
+      nextBtn.addEventListener('click', () => {
+        activeSlideIdx = (activeSlideIdx + 1) % deck.slides.length;
+        renderCards();
+      });
+    }
+    grid.querySelectorAll('.deck-switch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCarouselId = btn.dataset.deckId || activeCarouselId;
+        activeSlideIdx = 0;
+        renderCards();
+      });
+    });
+    grid.querySelectorAll('.slide-thumb-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSlideIdx = Number(btn.dataset.slideIdx) || 0;
+        renderCards();
+      });
+    });
 
     grid.querySelectorAll('.showcase-card').forEach((card) => {
       card.addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
         const work = PROFILE.showcaseWorks.find((w) => w.id === card.dataset.workId);
         if (!work) return;
-        if (work.externalUrl) {
+        if (Array.isArray(work.slides) && work.slides.length > 0) {
+          activeCat = 'Carousels';
+          activeCarouselId = work.id;
+          activeSlideIdx = 0;
+          renderFilters();
+          renderCards();
+          document.getElementById('inline-carousel-reader')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else if (work.externalUrl) {
           window.open(work.externalUrl, '_blank', 'noopener,noreferrer');
         } else if (onOpenWork) {
           onOpenWork(work);

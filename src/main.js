@@ -1,10 +1,7 @@
 import './style.css';
 import { PROFILE } from './data/profile.js';
 import { fetchPublicRepos, getLanguageColor } from './github.js';
-import { initStudioScene } from './scene3d.js';
-import { initFullPage3DWorld } from './world3d.js';
 import { initCosmosMotion } from './motion.js';
-import { mountAbout3DCard } from './mount3dCard.tsx';
 import {
   renderBrandsStrip,
   renderServicePackages,
@@ -70,30 +67,6 @@ function initThemeToggle() {
     const isDark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     syncButton();
-  });
-}
-
-function initMobileMenu() {
-  const toggleBtn = document.getElementById('mobile-menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  if (!toggleBtn || !menu) return;
-
-  const setOpen = (open) => {
-    menu.classList.toggle('hidden', !open);
-    toggleBtn.setAttribute('aria-expanded', String(open));
-  };
-
-  toggleBtn.addEventListener('click', () => {
-    const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
-    setOpen(!isOpen);
-  });
-
-  menu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => setOpen(false));
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
   });
 }
 
@@ -464,7 +437,7 @@ function initScrollRevealAndNav() {
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  const navLinks = document.querySelectorAll('.nav-link');
+  const navLinks = document.querySelectorAll('header nav .cosmos-link');
   const sections = [...document.querySelectorAll('main section[id]')];
   if (sections.length === 0) return;
 
@@ -519,11 +492,17 @@ function init3DCardTilt() {
   });
 }
 
-function init3DStudio() {
-  initFullPage3DWorld(document.getElementById('bg-3d-world'));
-
+async function init3DStudio() {
+  const bgCanvas = document.getElementById('bg-3d-world');
   const container = document.getElementById('studio-3d-canvas');
   const buttons = document.querySelectorAll('.studio-mode-btn');
+
+  const [{ initFullPage3DWorld }, { initStudioScene }] = await Promise.all([
+    import('./world3d.js'),
+    import('./scene3d.js'),
+  ]);
+
+  initFullPage3DWorld(bgCanvas);
   if (!container) return;
 
   const setActiveButton = (activeMode) => {
@@ -545,6 +524,33 @@ function init3DStudio() {
   });
 }
 
+function initLazyAbout3DCard() {
+  const target = document.getElementById('about-3d-card');
+  if (!target) return;
+
+  const loadCard = () => {
+    import('./mount3dCard.tsx').then(({ mountAbout3DCard }) => {
+      mountAbout3DCard();
+    });
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    loadCard();
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        loadCard();
+      }
+    },
+    { rootMargin: '400px 0px' }
+  );
+  observer.observe(target);
+}
+
 function initCloudflareAnalytics() {
   if (!PROFILE.cloudflareAnalyticsToken) return;
   const script = document.createElement('script');
@@ -559,7 +565,6 @@ function initCloudflareAnalytics() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initThemeToggle();
-  initMobileMenu();
   initCosmosMotion();
   const reelPlayer = initShowreelPlayer();
   initShowcaseGallery((work) => reelPlayer?.openWork(work));
@@ -568,7 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderServicePackages();
   init3DStudio();
   init3DCardTilt();
-  mountAbout3DCard();
+  initLazyAbout3DCard();
   renderSocials();
   renderSkills();
   renderTimeline();

@@ -190,7 +190,7 @@ export function initShowcaseGallery(onOpenWork) {
         </div>
 
         <!-- Main Slide Stage -->
-        <div class="relative mt-5 flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-950/95 p-3 sm:p-5 dark:border-white/10">
+        <div id="carousel-stage" class="relative mt-5 flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-950/95 p-3 sm:p-5 dark:border-white/10">
           <button
             id="carousel-prev-btn"
             type="button"
@@ -367,10 +367,66 @@ export function initShowcaseGallery(onOpenWork) {
       });
     });
 
+    const carouselStage = document.getElementById('carousel-stage');
+    if (carouselStage && deck) {
+      let touchStartX = null;
+      carouselStage.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches?.[0]?.clientX ?? null;
+        },
+        { passive: true }
+      );
+      carouselStage.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = (e.changedTouches?.[0]?.clientX ?? touchStartX) - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) < 40) return;
+        activeSlideIdx =
+          dx < 0
+            ? (activeSlideIdx + 1) % deck.slides.length
+            : (activeSlideIdx - 1 + deck.slides.length) % deck.slides.length;
+        renderCards();
+      });
+    }
+
+    const canHoverPreview =
+      window.matchMedia('(pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     grid.querySelectorAll('.showcase-card').forEach((card) => {
+      const work = PROFILE.showcaseWorks.find((w) => w.id === card.dataset.workId);
+      if (canHoverPreview && work?.videoUrl && /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(work.videoUrl)) {
+        const mediaBox = card.querySelector('.aspect-video');
+        let previewVideo = null;
+        card.addEventListener('pointerenter', () => {
+          if (!mediaBox) return;
+          if (!previewVideo) {
+            previewVideo = document.createElement('video');
+            previewVideo.src = work.videoUrl;
+            previewVideo.muted = true;
+            previewVideo.loop = true;
+            previewVideo.playsInline = true;
+            previewVideo.preload = 'metadata';
+            previewVideo.className =
+              'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300';
+            if (work.previewPosition) previewVideo.classList.add(work.previewPosition);
+            mediaBox.insertBefore(previewVideo, mediaBox.firstChild?.nextSibling || null);
+          }
+          previewVideo.play().then(() => {
+            previewVideo?.classList.remove('opacity-0');
+          }).catch(() => {});
+        });
+        card.addEventListener('pointerleave', () => {
+          if (previewVideo) {
+            previewVideo.pause();
+            previewVideo.classList.add('opacity-0');
+          }
+        });
+      }
+
       card.addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
-        const work = PROFILE.showcaseWorks.find((w) => w.id === card.dataset.workId);
         if (!work) return;
         if (Array.isArray(work.slides) && work.slides.length > 0) {
           activeCat = 'Carousels';
@@ -426,6 +482,23 @@ export function initShowcaseGallery(onOpenWork) {
 
   renderFilters();
   renderCards();
+
+  document.addEventListener('keydown', (e) => {
+    if (activeCat !== 'Carousels') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const modal = document.getElementById('showreel-modal');
+    if (modal?.classList.contains('opacity-100')) return;
+    const deck = carouselWorks.find((c) => c.id === activeCarouselId) || carouselWorks[0];
+    if (!deck) return;
+    e.preventDefault();
+    activeSlideIdx =
+      e.key === 'ArrowRight'
+        ? (activeSlideIdx + 1) % deck.slides.length
+        : (activeSlideIdx - 1 + deck.slides.length) % deck.slides.length;
+    renderCards();
+  });
 }
 
 export function initShowreelPlayer() {
@@ -437,6 +510,7 @@ export function initShowreelPlayer() {
   if (!modal || !openBtn || !closeBtn || !stageEl) return null;
 
   let rafId = null;
+  let lastTriggerEl = null;
 
   const isDirectVideoUrl = (url) => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(String(url || ''));
 
@@ -456,21 +530,27 @@ export function initShowreelPlayer() {
 
   const startCanvasReel = (work) => {
     stopCanvasReel();
-    const activeTitle = work?.title || 'Ajith D — Commercial & Reels Showreel';
-    const activeClient = work?.client || 'Maria Publisher · Frigate · Cake Waves';
-    const activeAccent = work?.accent || '#8b5cf6';
+    const fallbackVideoWork =
+      !work && !PROFILE.showreelEmbedUrl
+        ? PROFILE.showcaseWorks.find((w) => Boolean(w.videoUrl))
+        : null;
+    const resolvedWork = work || fallbackVideoWork;
+
+    const activeTitle = resolvedWork?.title || 'Ajith D — Commercial & Reels Showreel';
+    const activeClient = resolvedWork?.client || 'Maria Publisher · Frigate · Cake Waves';
+    const activeAccent = resolvedWork?.accent || '#8b5cf6';
     if (titleEl) titleEl.textContent = activeTitle;
 
-    const isVertical = work?.aspect === '9/16';
+    const isVertical = resolvedWork?.aspect === '9/16';
     stageEl.className = isVertical
       ? 'mt-6 mx-auto aspect-[9/16] max-h-[72vh] w-auto max-w-full'
       : 'mt-6 aspect-video w-full';
 
-    if (PROFILE.showreelEmbedUrl || work?.videoUrl) {
-      const url = work?.videoUrl || PROFILE.showreelEmbedUrl;
+    if (PROFILE.showreelEmbedUrl || resolvedWork?.videoUrl) {
+      const url = resolvedWork?.videoUrl || PROFILE.showreelEmbedUrl;
       if (isDirectVideoUrl(url)) {
-        const posterAttr = work?.previewImg
-          ? ` poster="${escapeHtml(work.previewImg)}"`
+        const posterAttr = resolvedWork?.previewImg
+          ? ` poster="${escapeHtml(resolvedWork.previewImg)}"`
           : '';
         stageEl.innerHTML = `<video src="${escapeHtml(url)}"${posterAttr} controls autoplay playsinline preload="metadata" class="h-full w-full rounded-2xl bg-black object-contain shadow-2xl"></video>`;
         return;
@@ -539,9 +619,13 @@ export function initShowreelPlayer() {
     modal.classList.toggle('pointer-events-auto', open);
     modal.classList.toggle('opacity-100', open);
     if (open) {
+      lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       startCanvasReel(work);
+      closeBtn.focus({ preventScroll: true });
     } else {
       stopCanvasReel();
+      lastTriggerEl?.focus?.({ preventScroll: true });
+      lastTriggerEl = null;
     }
   };
 
@@ -551,7 +635,9 @@ export function initShowreelPlayer() {
     if (e.target === modal) setOpen(false);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setOpen(false);
+    if (e.key === 'Escape' && modal.classList.contains('opacity-100')) {
+      setOpen(false);
+    }
   });
 
   return { openWork: (work) => setOpen(true, work) };

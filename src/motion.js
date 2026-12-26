@@ -17,11 +17,25 @@ function formatSMPTE(progress) {
 function initPreloader(reducedMotion) {
   const preloader = document.getElementById('studio-preloader');
   const pctEl = document.getElementById('preloader-pct');
-  if (!preloader) return;
+  if (!preloader) return false;
 
-  if (reducedMotion) {
+  const alreadyLoaded = (() => {
+    try {
+      return sessionStorage.getItem('ajith_studio_loaded') === '1';
+    } catch {
+      return false;
+    }
+  })();
+
+  if (reducedMotion || alreadyLoaded) {
     preloader.remove();
-    return;
+    return false;
+  }
+
+  try {
+    sessionStorage.setItem('ajith_studio_loaded', '1');
+  } catch {
+    // Ignore storage quota / privacy mode errors
   }
 
   const counter = { val: 0 };
@@ -41,6 +55,7 @@ function initPreloader(reducedMotion) {
       });
     },
   });
+  return true;
 }
 
 function initTimecodeHUD() {
@@ -95,7 +110,7 @@ function initCustomStudioCursor(reducedMotion) {
 export function initCosmosMotion() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  initPreloader(reducedMotion);
+  const preloaderRan = initPreloader(reducedMotion);
   initTimecodeHUD();
   initCustomStudioCursor(reducedMotion);
 
@@ -179,7 +194,7 @@ export function initCosmosMotion() {
       opacity: 0,
       duration: 0.85,
       stagger: 0.1,
-      delay: 0.55,
+      delay: preloaderRan ? 0.55 : 0.05,
       ease: 'power4.out',
       clearProps: 'transform,opacity',
     });

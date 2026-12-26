@@ -271,7 +271,7 @@ export function initShowcaseGallery(onOpenWork) {
             <div class="relative aspect-video overflow-hidden bg-slate-950">
               ${
                 work.previewImg
-                  ? `<img src="${escapeHtml(work.previewImg)}" alt="${escapeHtml(work.title)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover:scale-105" />
+                  ? `<img src="${escapeHtml(work.previewImg)}" alt="${escapeHtml(work.title)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover ${escapeHtml(work.previewPosition || 'object-center')} transition duration-500 group-hover:scale-105" />
                      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/55"></div>`
                   : `<div class="absolute inset-0 opacity-75 transition duration-500 group-hover:scale-105" style="background: radial-gradient(circle at 25% 25%, ${escapeHtml(work.accent)}55, transparent 60%), linear-gradient(135deg, #090912 0%, #161426 100%);"></div>
                      <div class="absolute inset-x-5 bottom-4 flex items-end gap-1 opacity-60 transition duration-300 group-hover:opacity-100">
@@ -438,11 +438,20 @@ export function initShowreelPlayer() {
 
   let rafId = null;
 
+  const isDirectVideoUrl = (url) => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(String(url || ''));
+
   const stopCanvasReel = () => {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    const videoEl = stageEl.querySelector('video');
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+    }
+    stageEl.innerHTML = '';
   };
 
   const startCanvasReel = (work) => {
@@ -452,8 +461,20 @@ export function initShowreelPlayer() {
     const activeAccent = work?.accent || '#8b5cf6';
     if (titleEl) titleEl.textContent = activeTitle;
 
+    const isVertical = work?.aspect === '9/16';
+    stageEl.className = isVertical
+      ? 'mt-6 mx-auto aspect-[9/16] max-h-[72vh] w-auto max-w-full'
+      : 'mt-6 aspect-video w-full';
+
     if (PROFILE.showreelEmbedUrl || work?.videoUrl) {
       const url = work?.videoUrl || PROFILE.showreelEmbedUrl;
+      if (isDirectVideoUrl(url)) {
+        const posterAttr = work?.previewImg
+          ? ` poster="${escapeHtml(work.previewImg)}"`
+          : '';
+        stageEl.innerHTML = `<video src="${escapeHtml(url)}"${posterAttr} controls autoplay playsinline preload="metadata" class="h-full w-full rounded-2xl bg-black object-contain shadow-2xl"></video>`;
+        return;
+      }
       stageEl.innerHTML = `<iframe src="${escapeHtml(url)}" class="h-full w-full rounded-2xl" allow="autoplay; fullscreen" allowfullscreen title="${escapeHtml(activeTitle)}"></iframe>`;
       return;
     }

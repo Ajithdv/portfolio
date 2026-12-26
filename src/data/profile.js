@@ -47,6 +47,22 @@ export const PROFILE = {
   ],
   showcaseWorks: [
     {
+      id: 'maria-maths-reel',
+      title: 'Maria Publishers — Maths Promo Reel',
+      category: 'Reels & Shorts',
+      client: 'Maria Publisher Pvt. Ltd.',
+      metric: '9:16 Vertical Reel',
+      tools: ['Premiere Pro', 'After Effects', 'Storytelling'],
+      duration: '00:47',
+      accent: '#38bdf8',
+      aspect: '9/16',
+      previewImg: './works/maria-maths-reel.jpg',
+      previewPosition: 'object-[50%_38%]',
+      description:
+        'High-energy 9:16 vertical promotional reel for Maria Publishers Pvt. Ltd. blending 3D animated hooks, book page reveals, and kinetic typography.',
+      videoUrl: './works/maria-maths-reel.mp4',
+    },
+    {
       id: 'cake-waves-reels',
       title: 'Cake Waves — Viral Reels Campaign',
       category: 'Reels & Shorts',
@@ -212,19 +228,6 @@ export const PROFILE = {
         'Pongal 2026 celebration creative blending traditional festive warmth with Frigate brand identity.',
       externalUrl: 'https://www.linkedin.com/posts/frigates_frigate-frigatemanufacturing-pongal2026-activity-7417392607149973506-HG5R',
       previewImg: './works/frigate-post-pongal.jpg',
-      videoUrl: '',
-    },
-    {
-      id: 'maria-editorial-series',
-      title: 'Maria Publisher — Editorial Video Series',
-      category: 'Reels & Shorts',
-      client: 'Maria Publisher Pvt. Ltd.',
-      metric: 'Ongoing Production',
-      tools: ['Premiere Pro', 'After Effects', 'Storytelling'],
-      duration: '00:48',
-      accent: '#38bdf8',
-      description:
-        'Fast-turnaround publishing promos, author spotlights, and vertical social stories built for consistent multi-channel publishing.',
       videoUrl: '',
     },
     {
